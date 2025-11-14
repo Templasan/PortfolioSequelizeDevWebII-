@@ -1,0 +1,185 @@
+require('dotenv').config();
+const express = require('express');
+const bodyParser = require('body-parser');
+const methodOverride = require('method-override');
+const swaggerJsdoc = require('swagger-jsdoc');
+const swaggerUi = require('swagger-ui-express');
+
+const { Disciplina, Projeto, initDB } = require('./models');
+
+const app = express();
+const port = 3000;
+
+initDB();
+
+// ================= MIDDLEWARE =================
+app.set('view engine', 'ejs');
+app.use(express.static('public'));
+app.use(bodyParser.urlencoded({ extended: true }));
+app.use(bodyParser.json());
+app.use(methodOverride('_method'));
+
+// ================= DADOS FIXOS =================
+const DADOS_ESTUDANTE = {
+    nomeCompleto: "João Victor Dos Reis Santos",
+    curso: "Desenvolvimento de Software Multiplataforma (DSM)",
+    instituicao: "Fatec (Profº Jessen Vidal - São José dos Campos)",
+    anoDeIngresso: 2025,
+    email: "batata@batata.com",
+    telefone: "(xx) xxxxx-xxxx"
+};
+
+// ================= ROTAS GET =================
+
+// Página inicial
+app.get('/', (req, res) => {
+    res.render('index', { nome: DADOS_ESTUDANTE.nomeCompleto });
+});
+
+// Sobre
+app.get('/sobre', (req, res) => {
+    res.render('sobre', { estudante: DADOS_ESTUDANTE });
+});
+
+// Disciplinas (listar do banco)
+app.get('/disciplinas', async (req, res) => {
+    const disciplinas = await Disciplina.findAll();
+    res.render('disciplinas', { disciplinas: disciplinas.map(d => d.toJSON()) });
+});
+
+// Projetos (listar do banco)
+app.get('/projetos', async (req, res) => {
+    const projetos = await Projeto.findAll();
+    res.render('projetos', { projetos: projetos.map(p => p.toJSON()) });
+});
+
+// Contato
+app.get('/contato', (req, res) => {
+    res.render('contato', { estudante: DADOS_ESTUDANTE });
+});
+
+// Dashboard
+app.get('/dashboard', async (req, res) => {
+    const projetos = (await Projeto.findAll()).map(p => p.toJSON());
+    const disciplinas = (await Disciplina.findAll()).map(d => d.toJSON());
+
+    const projetosConcluidos = projetos.filter(p => p.concluido).length;
+
+    const todasTecnologiasEmUso = projetos.flatMap(p => p.tecnologias || []);
+
+    const contagemTecnologias = todasTecnologiasEmUso.reduce((acc, tec) => {
+        acc[tec] = (acc[tec] || 0) + 1;
+        return acc;
+    }, {});
+
+    const tecnologiasDashboard = Object.entries(contagemTecnologias).map(([nome, contagem]) => ({
+        nome,
+        contagem
+    }));
+
+    const tecnologiasMaisUsadasTop5 = [...tecnologiasDashboard]
+        .sort((a, b) => b.contagem - a.contagem)
+        .slice(0, 5);
+
+    res.render('dashboard', {
+        totalDisciplinas: disciplinas.length,
+        totalProjetos: projetos.length,
+        projetosConcluidos,
+        tecnologiasMaisUsadas: tecnologiasDashboard,
+        tecnologiasMaisUsadasTop5
+    });
+});
+
+// ================= CRUD DISCIPLINAS =================
+
+// Criar
+app.post('/disciplinas', async (req, res) => {
+    const { nome } = req.body;
+    if (nome) await Disciplina.create({ nome });
+    res.redirect('/disciplinas');
+});
+
+// Atualizar
+app.put('/disciplinas/:id', async (req, res) => {
+    await Disciplina.update(
+        { nome: req.body.nome },
+        { where: { id: req.params.id } }
+    );
+
+    if (req.headers.accept?.includes('text/html')) res.redirect('/disciplinas');
+    else res.status(204).send();
+});
+
+// Deletar
+app.delete('/disciplinas/:id', async (req, res) => {
+    await Disciplina.destroy({ where: { id: req.params.id } });
+
+    if (req.headers.accept?.includes('text/html')) res.redirect('/disciplinas');
+    else res.status(204).send();
+});
+
+// ================= CRUD PROJETOS =================
+
+// Criar
+app.post('/projetos', async (req, res) => {
+    const { titulo, descricao, link, tecnologias, concluido } = req.body;
+
+    await Projeto.create({
+        titulo,
+        descricao,
+        link: link || "#",
+        tecnologias: tecnologias ? tecnologias.split(',').map(t => t.trim()) : [],
+        concluido: !!concluido
+    });
+
+    res.redirect('/projetos');
+});
+
+// Atualizar
+app.put('/projetos/:id', async (req, res) => {
+    const { titulo, descricao, link, tecnologias, concluido } = req.body;
+
+    await Projeto.update(
+        {
+            titulo,
+            descricao,
+            link: link || "#",
+            tecnologias: tecnologias ? tecnologias.split(',').map(t => t.trim()) : [],
+            concluido: !!concluido
+        },
+        { where: { id: req.params.id } }
+    );
+
+    if (req.headers.accept?.includes('text/html')) res.redirect('/projetos');
+    else res.status(204).send();
+});
+
+// Deletar
+app.delete('/projetos/:id', async (req, res) => {
+    await Projeto.destroy({ where: { id: req.params.id } });
+
+    if (req.headers.accept?.includes('text/html')) res.redirect('/projetos');
+    else res.status(204).send();
+});
+
+// ================= SWAGGER =================
+
+const swaggerOptions = {
+    definition: {
+        openapi: "3.0.0",
+        info: {
+            title: "Portfólio Acadêmico API",
+            version: "1.0.0",
+            description: "API de projetos, disciplinas e estudante"
+        }
+    },
+    apis: ["./app.js"]
+};
+
+const swaggerSpec = swaggerJsdoc(swaggerOptions);
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+
+// ================= SERVER =================
+app.listen(port, () => {
+    console.log(`Servidor rodando em http://localhost:${port}`);
+});

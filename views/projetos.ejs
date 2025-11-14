@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Projetos - Portfólio Acadêmico</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body { font-family: Arial, sans-serif; background: #f0f2f5; color: #333; }
+    .container { max-width: 1000px; margin: 20px auto; padding: 20px; }
+    h1, h2 { color: #1e1f2e; }
+    .projetos-lista { list-style: none; padding-left: 0; }
+    .projeto-item { 
+      background: #fff; margin-bottom: 20px; padding: 20px; border-radius: 10px; 
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1); 
+    }
+    .form-editar, .form-projeto { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+    .form-editar input, .form-projeto input { padding: 8px; border-radius: 5px; border: 1px solid #ccc; }
+    .badge { display: inline-block; background: #7390b9; color: #fff; padding: 3px 8px; border-radius: 12px; font-size: 12px; margin-right: 5px; margin-top: 3px; }
+    .projeto-item button { padding: 6px 12px; border: none; border-radius: 5px; background: #5a72a3; color: #fff; cursor: pointer; }
+    .projeto-item button:hover { background: #3f5078; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <%- include('partials/header') %>
+
+  <main class="container">
+    <h1>Projetos Acadêmicos</h1>
+
+    <ul class="projetos-lista">
+      <% projetos.forEach(p => { %>
+        <li class="projeto-item">
+          
+          <!-- Formulário para editar -->
+          <form action="/projetos/<%= p.id %>?_method=PUT" method="POST" class="form-editar">
+            <input type="text" name="titulo" value="<%= p.titulo %>" required>
+            <input type="text" name="descricao" value="<%= p.descricao %>" required>
+            <input type="text" name="link" value="<%= p.link %>">
+            <input type="text" name="tecnologias" value="<%= p.tecnologias.join(', ') %>" placeholder="Ex: Node.js, React">
+            <label>
+              <input type="checkbox" name="concluido" value="true" <%= p.concluido ? 'checked' : '' %>> Concluído
+            </label>
+            <button type="submit">Atualizar</button>
+          </form>
+
+          <!-- Formulário para deletar -->
+          <form action="/projetos/<%= p.id %>?_method=DELETE" method="POST" style="margin-top:5px;">
+            <button type="submit">Deletar</button>
+          </form>
+
+          <!-- Informações do projeto -->
+          <p><strong>Link:</strong> <a href="<%= p.link %>" target="_blank"><%= p.link %></a></p>
+          <p><strong>Tecnologias:</strong>
+            <% p.tecnologias.forEach(t => { %>
+              <span class="badge"><%= t %></span>
+            <% }) %>
+          </p>
+        </li>
+      <% }) %>
+    </ul>
+
+    <!-- Formulário para adicionar novo projeto -->
+    <h2>Adicionar Novo Projeto</h2>
+    <form action="/projetos" method="POST" class="form-projeto">
+      <input type="text" name="titulo" placeholder="Título do projeto" required>
+      <input type="text" name="descricao" placeholder="Descrição" required>
+      <input type="text" name="link" placeholder="Link do projeto">
+      <input type="text" name="tecnologias" placeholder="Tecnologias (ex: Node.js, React)">
+      <label>
+        <input type="checkbox" name="concluido" value="true"> Concluído
+      </label>
+      <button type="submit">Adicionar Projeto</button>
+    </form>
+    
+  </main>
+
+  <%- include('partials/footer') %>
+</body>
+</html>

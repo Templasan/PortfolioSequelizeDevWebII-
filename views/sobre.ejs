@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Sobre Mim - Portfólio Acadêmico</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .sobre-info { 
+      background: #fff; 
+      padding: 20px; 
+      border-radius: 10px; 
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1); 
+      max-width: 600px; 
+      margin: 20px auto; 
+    }
+    .sobre-info p { 
+      margin-bottom: 10px; 
+      font-size: 16px; 
+      color: #1e1f2e; 
+    }
+    .sobre-info strong { 
+      color: #2b2f4a; 
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <%- include('partials/header') %>
+
+  <main class="container">
+    <h1>Sobre Mim</h1>
+
+    <div class="sobre-info">
+      <p><strong>Nome:</strong> <%= estudante.nomeCompleto %></p>
+      <p><strong>Curso:</strong> <%= estudante.curso %></p>
+      <p><strong>Instituição:</strong> <%= estudante.instituicao %></p>
+      <p><strong>Ano de Ingresso:</strong> <%= estudante.anoDeIngresso %></p>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <%- include('partials/footer') %>
+</body>
+</html>
