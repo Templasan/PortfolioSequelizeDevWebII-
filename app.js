@@ -164,6 +164,9 @@ app.delete('/projetos/:id', async (req, res) => {
 
 // ================= SWAGGER =================
 
+
+
+// ================= Comment =================
 const swaggerOptions = {
     definition: {
         openapi: "3.0.0",
@@ -183,3 +186,220 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.listen(port, () => {
     console.log(`Servidor rodando em http://localhost:${port}`);
 });
+
+/**
+ * @swagger
+ * tags:
+ *   - name: Disciplinas
+ *     description: Operações relacionadas às disciplinas
+ *   - name: Projetos
+ *     description: Operações relacionadas aos projetos
+ */
+
+/**
+ * @swagger
+ * /disciplinas:
+ *   get:
+ *     summary: Lista todas as disciplinas
+ *     tags: [Disciplinas]
+ *     responses:
+ *       200:
+ *         description: Lista de disciplinas
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   id:
+ *                     type: integer
+ *                   nome:
+ *                     type: string
+ *   post:
+ *     summary: Cria uma nova disciplina
+ *     tags: [Disciplinas]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - nome
+ *             properties:
+ *               nome:
+ *                 type: string
+ *     responses:
+ *       201:
+ *         description: Disciplina criada com sucesso
+ */
+
+/**
+ * @swagger
+ * /disciplinas/{id}:
+ *   put:
+ *     summary: Atualiza uma disciplina existente
+ *     tags: [Disciplinas]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               nome:
+ *                 type: string
+ *     responses:
+ *       204:
+ *         description: Disciplina atualizada com sucesso
+ *   delete:
+ *     summary: Deleta uma disciplina
+ *     tags: [Disciplinas]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       204:
+ *         description: Disciplina deletada com sucesso
+ */
+
+/**
+ * @swagger
+ * /projetos:
+ *   get:
+ *     summary: Lista todos os projetos
+ *     tags: [Projetos]
+ *     responses:
+ *       200:
+ *         description: Lista de projetos
+ *   post:
+ *     summary: Cria um novo projeto
+ *     tags: [Projetos]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - titulo
+ *               - descricao
+ *             properties:
+ *               titulo:
+ *                 type: string
+ *               descricao:
+ *                 type: string
+ *               link:
+ *                 type: string
+ *               tecnologias:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *               concluido:
+ *                 type: boolean
+ *     responses:
+ *       201:
+ *         description: Projeto criado com sucesso
+ */
+
+/**
+ * @swagger
+ * /projetos/{id}:
+ *   put:
+ *     summary: Atualiza um projeto existente
+ *     tags: [Projetos]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               titulo:
+ *                 type: string
+ *               descricao:
+ *                 type: string
+ *               link:
+ *                 type: string
+ *               tecnologias:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *               concluido:
+ *                 type: boolean
+ *     responses:
+ *       204:
+ *         description: Projeto atualizado com sucesso
+ *   delete:
+ *     summary: Deleta um projeto
+ *     tags: [Projetos]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       204:
+ *         description: Projeto deletado com sucesso
+*/
+
+/**
+ * @swagger
+ * /:
+ *   get:
+ *     summary: Página inicial
+ *     description: Retorna a página inicial do portfólio
+ *     responses:
+ *       200:
+ *         description: Página inicial HTML
+ */
+
+/**
+ * @swagger
+ * /sobre:
+ *   get:
+ *     summary: Página sobre
+ *     description: Retorna informações do estudante
+ *     responses:
+ *       200:
+ *         description: Página sobre HTML
+ */
+
+/**
+ * @swagger
+ * /contato:
+ *   get:
+ *     summary: Página de contato
+ *     description: Retorna a página de contato do estudante
+ *     responses:
+ *       200:
+ *         description: Página de contato HTML
+ */
+
+/**
+ * @swagger
+ * /dashboard:
+ *   get:
+ *     summary: Dashboard
+ *     description: Mostra estatísticas de projetos e disciplinas
+ *     responses:
+ *       200:
+ *         description: Página do dashboard HTML
+*/
